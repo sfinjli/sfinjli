@@ -590,79 +590,79 @@
 
             <div class="video-scroller" id="videoScroller">
                 <!-- הסרטון החדש שנוסף כראשון -->
-                <div class="video-card" onclick="openStory(0)">
+                <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video18.mp4" type="video/mp4"></video>
                 </div>
                 
-                <div class="video-card" onclick="openStory(1)">
+                <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video17.mp4" type="video/mp4"></video>
                 </div>
 
-                <div class="video-card" onclick="openStory(2)">
+                <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video19.mp4" type="video/mp4"></video>
                 </div>
                 
-                <div class="video-card" onclick="openStory(2)">
+                <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video20.mp4" type="video/mp4"></video>
                 </div>
                 
-                <div class="video-card" onclick="openStory(2)">
+                <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video12.mp4" type="video/mp4"></video>
                 </div>
             
-                <div class="video-card" onclick="openStory(3)">
+                <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video13.mp4" type="video/mp4"></video>
                 </div>
             
-                <div class="video-card" onclick="openStory(4)">
+                <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video14.mp4" type="video/mp4"></video>
                 </div>
             
-                <div class="video-card" onclick="openStory(5)">
+                <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video15.mp4" type="video/mp4"></video>
                 </div>
             
-                <div class="video-card" onclick="openStory(6)">
+                <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video16.mp4" type="video/mp4"></video>
                 </div>
             
-                <div class="video-card" onclick="openStory(7)">
+                <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video11.mp4" type="video/mp4"></video>
                 </div>
             
-                <div class="video-card" onclick="openStory(8)">
+                <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video10.mp4" type="video/mp4"></video>
                 </div>
             
-                <div class="video-card" onclick="openStory(9)">
+                <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video4.mp4" type="video/mp4"></video>
                 </div>
 
-                <div class="video-card" onclick="openStory(10)">
+                <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video5.mp4" type="video/mp4"></video>
@@ -867,11 +867,13 @@
             const slider = document.getElementById(sliderId);
             if (!slider) return;
             let isDown = false;
+            let hasDragged = false;
             let startX;
             let scrollLeft;
 
             slider.addEventListener('mousedown', (e) => {
                 isDown = true;
+                hasDragged = false;
                 slider.classList.add('active');
                 startX = e.pageX - slider.offsetLeft;
                 scrollLeft = slider.scrollLeft;
@@ -883,14 +885,28 @@
             slider.addEventListener('mouseup', () => {
                 isDown = false;
                 slider.classList.remove('active');
+                if (hasDragged) {
+                    setTimeout(() => { hasDragged = false; }, 0);
+                }
             });
             slider.addEventListener('mousemove', (e) => {
                 if (!isDown) return;
-                e.preventDefault();
                 const x = e.pageX - slider.offsetLeft;
                 const walk = (x - startX) * 2;
+                if (Math.abs(x - startX) > 5) {
+                    hasDragged = true;
+                    e.preventDefault();
+                }
                 slider.scrollLeft = scrollLeft - walk;
             });
+
+            // מונע פתיחה מקרית של סטורי אחרי גרירה בעכבר
+            slider.addEventListener('click', (e) => {
+                if (hasDragged) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }, true);
         }
 
         enableDragScroll('videoScroller');
@@ -906,7 +922,7 @@
 
         function scrollVideos(direction) {
             const scroller = document.getElementById('videoScroller');
-            const scrollAmount = 350; 
+            const scrollAmount = 350;
             if (direction === 'right') {
                 scroller.scrollBy({ left: scrollAmount, behavior: 'smooth' });
             } else {
@@ -914,65 +930,67 @@
             }
         }
 
-        // מערכת השמעה לפי ריחוף עכבר (Hover) לכל הסרטונים
-        document.addEventListener("DOMContentLoaded", function() {
-            const videoCards = document.querySelectorAll(".video-card");
+        const overlay = document.getElementById('storyOverlay');
+        const storyVideo = document.getElementById('storyVideo');
+        let storySources = [];
+        let currentStoryIndex = 0;
 
-            videoCards.forEach((card) => {
-                const video = card.querySelector("video");
+        document.addEventListener("DOMContentLoaded", function() {
+            const videoCards = Array.from(document.querySelectorAll('#videoScroller .video-card'));
+
+            // מקור אמת יחיד: נבנה מסדר הכרטיסים ב-DOM (כולל video19.mp4 במקום השלישי)
+            storySources = videoCards
+                .map(card => card.querySelector('video source')?.getAttribute('src'))
+                .filter(Boolean);
+
+            videoCards.forEach((card, index) => {
+                const video = card.querySelector('video');
+
+                // חיבור לחיצה לאינדקס המדויק של הכרטיס
+                card.addEventListener('click', () => openStory(index));
+
                 if (!video) return;
 
-                // כאשר העכבר נכנס לכרטיס הסרטון
-                card.addEventListener("mouseenter", () => {
+                // הצגת פריים משנייה 0.3 כ-Cover
+                video.addEventListener('loadedmetadata', function() {
+                    try {
+                        video.currentTime = 0.3;
+                    } catch (err) {}
+                });
+
+                // השמעה בריחוף עכבר
+                card.addEventListener('mouseenter', () => {
                     video.play().catch(err => console.log("Play prevented:", err));
                 });
 
-                // כאשר העכבר יוצא מכרטיס הסרטון
-                card.addEventListener("mouseleave", () => {
+                card.addEventListener('mouseleave', () => {
                     video.pause();
-                    video.currentTime = 0; // מחזיר להתחלה כדי שיראה את הפריים הראשון
+                    try {
+                        video.currentTime = 0.3;
+                    } catch (err) {}
                 });
             });
         });
-
-        // הצגת פריים משנייה מסוימת כ-Cover לכל הסרטונים
-        document.addEventListener("DOMContentLoaded", function() {
-            const videos = document.querySelectorAll(".video-card video");
-            
-            videos.forEach(video => {
-                // ברגע שהדפדפן טען את המטא-דאטה של הסרטון
-                video.addEventListener('loadedmetadata', function() {
-                    video.currentTime = 0.3; // כאן אתה מגדיר את מספר השניות (למשל שנייה וחצי, אפשר לשנות ל-2 וכו')
-                });
-            });
-        });
-
-       const storySources = [
-            "video18.mp4", "video17.mp4", "video19.mp4", "video20.mp4", "video12.mp4", "video13.mp4", "video14.mp4", 
-            "video15.mp4", "video16.mp4", "video11.mp4", "video10.mp4", "video4.mp4", "video5.mp4"
-        ];
-                
-        let currentStoryIndex = 0;
-        const overlay = document.getElementById('storyOverlay');
-        const storyVideo = document.getElementById('storyVideo');
 
         function openStory(index) {
+            if (!storySources.length) return;
             currentStoryIndex = index;
             storyVideo.src = storySources[currentStoryIndex];
             overlay.classList.add('active');
-            storyVideo.muted = false; 
-            storyVideo.play().catch(err => {
+            storyVideo.muted = false;
+            storyVideo.play().catch(() => {
                 storyVideo.muted = true;
-                storyVideo.play();
+                storyVideo.play().catch(() => {});
             });
-            document.body.style.overflow = 'hidden'; 
+            document.body.style.overflow = 'hidden';
         }
 
         function closeStory() {
             overlay.classList.remove('active');
             storyVideo.pause();
-            storyVideo.src = "";
-            document.body.style.overflow = ''; 
+            storyVideo.removeAttribute('src');
+            storyVideo.load();
+            document.body.style.overflow = '';
         }
 
         function nextStory() {
@@ -980,7 +998,7 @@
                 currentStoryIndex++;
                 updateStoryVideo();
             } else {
-                closeStory(); 
+                closeStory();
             }
         }
 
@@ -994,7 +1012,10 @@
         function updateStoryVideo() {
             storyVideo.src = storySources[currentStoryIndex];
             storyVideo.muted = false;
-            storyVideo.play().catch(err => console.log(err));
+            storyVideo.play().catch(() => {
+                storyVideo.muted = true;
+                storyVideo.play().catch(() => {});
+            });
         }
 
         overlay.addEventListener('click', function(e) {
