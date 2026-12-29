@@ -614,18 +614,21 @@
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video20.mp4" type="video/mp4"></video>
                 </div>
                 
-                <div class="video-card">
-                    <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
-                    <div class="play-hint">▶</div>
-                    <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video12.mp4" type="video/mp4"></video>
-                </div>
             
                 <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video13.mp4" type="video/mp4"></video>
                 </div>
-            
+
+                <div class="video-card">
+                    <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
+                    <div class="play-hint">▶</div>
+                    <video class="lazy-video" data-cover="2.5" playsinline loop muted preload="metadata">
+                        <source src="video21.mp4" type="video/mp4">
+                    </video>
+                </div>
+                
                 <div class="video-card">
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
@@ -654,6 +657,12 @@
                     <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
                     <div class="play-hint">▶</div>
                     <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video10.mp4" type="video/mp4"></video>
+                </div>
+
+                <div class="video-card">
+                    <div class="story-avatar"><img src="logo_new.png" alt="לוגו"></div>
+                    <div class="play-hint">▶</div>
+                    <video class="lazy-video" playsinline loop muted preload="metadata"><source src="video12.mp4" type="video/mp4"></video>
                 </div>
             
                 <div class="video-card">
@@ -951,12 +960,19 @@
 
                 if (!video) return;
 
-                // הצגת פריים משנייה 0.3 כ-Cover
-                video.addEventListener('loadedmetadata', function() {
+                const coverTime = parseFloat(video.dataset.cover || '0.3');
+
+                const seekToCover = () => {
                     try {
-                        video.currentTime = 0.3;
+                        if (video.duration && coverTime >= video.duration) return;
+                        video.currentTime = coverTime;
                     } catch (err) {}
-                });
+                };
+
+                video.addEventListener('loadedmetadata', seekToCover);
+                video.addEventListener('loadeddata', () => {
+                    if (video.currentTime === 0) seekToCover();
+                }, { once: true });
 
                 // השמעה בריחוף עכבר
                 card.addEventListener('mouseenter', () => {
@@ -965,9 +981,7 @@
 
                 card.addEventListener('mouseleave', () => {
                     video.pause();
-                    try {
-                        video.currentTime = 0.3;
-                    } catch (err) {}
+                    seekToCover();
                 });
             });
         });
